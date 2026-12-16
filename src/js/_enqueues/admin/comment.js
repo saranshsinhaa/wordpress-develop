@@ -54,8 +54,42 @@ jQuery( function($) {
 		$('#aa').val($('#hidden_aa').val());
 		$('#hh').val($('#hidden_hh').val());
 		$('#mn').val($('#hidden_mn').val());
+		$timestampwrap.removeClass( 'form-invalid' );
 		$timestamp.html( stamp );
 		event.preventDefault();
+	});
+
+	/**
+	 * Checks the time stamp fields and marks them as invalid if needed.
+	 *
+	 * @since 7.3.0
+	 *
+	 * @return {boolean} Whether the time stamp is valid.
+	 */
+	function isValidTimestamp() {
+		var aa = $('#aa').val(), mm = $('#mm').val(), jj = $('#jj').val(), hh = $('#hh').val(), mn = $('#mn').val(),
+			newD = new Date( aa, mm - 1, jj, hh, mn ),
+			isValid = newD.getFullYear() == aa && (1 + newD.getMonth()) == mm && newD.getDate() == jj && newD.getMinutes() == mn;
+
+		$timestampwrap.toggleClass( 'form-invalid', ! isValid );
+
+		return isValid;
+	}
+
+	/**
+	 * Cancels the form submission when the time stamp is invalid.
+	 *
+	 * @since 7.3.0
+	 *
+	 * @param {Event} event The event object.
+	 * @return {void}
+	 */
+	$( '#post' ).on( 'submit', function( event ) {
+		if ( ! isValidTimestamp() ) {
+			event.preventDefault();
+			$timestampdiv.show();
+			$edittimestamp.hide();
+		}
 	});
 
 	/**
@@ -65,16 +99,12 @@ jQuery( function($) {
 	 * @return {void}
 	 */
 	$timestampdiv.find('.save-timestamp').on( 'click', function( event ) { // Crazyhorse branch - multiple OK cancels.
-		var aa = $('#aa').val(), mm = $('#mm').val(), jj = $('#jj').val(), hh = $('#hh').val(), mn = $('#mn').val(),
-			newD = new Date( aa, mm - 1, jj, hh, mn );
+		var aa = $('#aa').val(), mm = $('#mm').val(), jj = $('#jj').val(), hh = $('#hh').val(), mn = $('#mn').val();
 
 		event.preventDefault();
 
-		if ( newD.getFullYear() != aa || (1 + newD.getMonth()) != mm || newD.getDate() != jj || newD.getMinutes() != mn ) {
-			$timestampwrap.addClass( 'form-invalid' );
+		if ( ! isValidTimestamp() ) {
 			return;
-		} else {
-			$timestampwrap.removeClass( 'form-invalid' );
 		}
 
 		$timestamp.html(
